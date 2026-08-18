@@ -17,6 +17,8 @@ import classRoutes from "./routes/class.routes.js";
 import classSubjectRoutes from "./routes/classSubject.routes.js";
 import examRoutes from "./routes/exam.routes.js";
 import resultRoutes from "./routes/result.routes.js";
+import assignmentRoutes from "./routes/assignment.routes.js";
+import assignemntSubmissionRoutes from "./routes/assignmentSubmission.routes.js";
 
 
 // dotenv.config();
@@ -61,6 +63,9 @@ app.use("/api/v1/exams",examRoutes);
 
 app.use("/api/v1/exam-results",resultRoutes);
 
+app.use("/api/v1/assignments",assignmentRoutes);
+
+app.use("/api/v1/assignment-submissions",assignemntSubmissionRoutes);
 // app.use("/api/v1/schools",schoolRoutes);
 
 // app.use("/api/v1/attendance",attendanceRoutes);

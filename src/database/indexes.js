@@ -651,6 +651,88 @@ export const initializeIndexes = async () => {
     }
   );
 
+/*
+   * =====================================================
+   * ASSIGNMENTS
+   * =====================================================
+   */
+
+  const assignment =
+    db.collection("assignments");
+
+  await ensureIndex(
+    assignment,
+    { assignment_id: 1 },
+    {
+      name: "assignment_id_unique",
+      unique: true,
+    }
+  );
+
+  await ensureIndex(
+    assignment,
+    {
+      school_id: 1,
+      assignment_id: 1,
+    },
+    {
+      name: "school_assignment_unique",
+      unique: true,
+    }
+  );
+
+  await ensureIndex(
+    assignment,
+    {
+      school_id: 1,
+      class_id: 1,
+    },
+    {
+      name: "school_class_assignment_unique",
+      unique: true,
+    }
+  );
+
+  await ensureIndex(
+    assignment,
+    {
+      school_id: 1,
+      teacher_id: 1,
+    },
+    {
+      name: "assignment_school_teacher_unique",
+      unique: true,
+    }
+  );
+
+  const assignmentSubmission =
+    db.collection("assignment_submissions");
+
+  await ensureIndex(
+    assignmentSubmission,
+    { 
+      school_id: 1,
+      submission_id: 1
+    },
+    {
+      name: "assignment_submission_school_submission_unique",
+      unique: true,
+    }
+  );
+
+  await ensureIndex(
+    assignmentSubmission,
+    {
+      school_id: 1,
+      assignment_id: 1,
+      student_id: 1
+    },
+    {
+      name: "assignment_submission_school_assignment_student_unique",
+      unique: true,
+    }
+  );
+  
   /*
    * =====================================================
    * FEES
