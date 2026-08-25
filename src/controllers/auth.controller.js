@@ -3,6 +3,9 @@ import {
 } from "../services/user-provisioning.service.js";
 import { generateAccessToken } from "../services/jwt.services.js";
 
+import { schoolAdminRegistrationService } from "../services/schoolAdminRegistrationService.js";
+
+
 export const provisionCurrentUser =
   async (req, res) => {
     try {
@@ -13,6 +16,7 @@ export const provisionCurrentUser =
 
       const firebaseUser =
         req.firebaseUser;
+      console.log("auth.controller: firebaseUser:", firebaseUser)
 
       if (!firebaseUser) {
         return res.status(401).json({
@@ -39,20 +43,26 @@ export const provisionCurrentUser =
        * Admin provisioning
        * Subscription rules
        */
+      const schoolCount = await db
+        .collection("schools")
+        .countDocuments();
 
-      const schoolId =
-        process.env.DEFAULT_PROVISIONING_SCHOOL_ID;
+      const school_id =
+        `TCH-${String(schoolCount + 1).padStart(4, "0")}`;
 
-      const role =
-        process.env.DEFAULT_PROVISIONING_ROLE ||
-        "student";
+      // const school_id =
+      //   process.env.DEFAULT_PROVISIONING_SCHOOL_ID;
 
-      const fullName =
-        req.body?.full_name ||
-        firebaseUser.name ||
-        "";
+      // const role =
+      //   process.env.DEFAULT_PROVISIONING_ROLE ||
+      //   "student";
 
-      if (!schoolId) {
+      // const fullName =
+      //   req.body?.full_name ||
+      //   firebaseUser.name ||
+      //   "";
+
+      if (!school_id) {
         return res.status(500).json({
           success: false,
           message:
@@ -63,7 +73,7 @@ export const provisionCurrentUser =
       const result =
         await provisionUser({
           firebaseUser,
-          schoolId,
+          school_id,
           role,
           fullName,
         });
@@ -122,9 +132,9 @@ export const loginWithFirebase =
 
       const accessToken =
         generateAccessToken({
-          userId: user.user_id,
-          schoolId: user.school_id,
-          role: user.role,
+          user_id: req.auth.user_id,
+          school_id: req.auth.school_id,
+          role: req.auth.role,
         });
 
       return res.status(200).json({
@@ -142,13 +152,13 @@ export const loginWithFirebase =
 
         user: {
           user_id:
-            user.user_id,
+            req.auth.user_id,
 
           email:
             user.email,
 
-          full_name:
-            user.full_name,
+          first_name:
+            user.first_name,
 
           school_id:
             user.school_id,
@@ -172,4 +182,144 @@ export const loginWithFirebase =
           "Failed to generate application token",
       });
     }
+  };
+
+
+export const schoolAdminRegistrationController =
+  async (req, res) => {
+
+    try {
+
+      /*
+      |--------------------------------------------------------------------------
+      | Firebase User
+      |--------------------------------------------------------------------------
+      */
+
+      const firebase_user =
+        req.firebase_user;
+
+
+      if (!firebase_user) {
+
+        return res.status(401).json({
+          success: false,
+          message:
+            "Firebase authentication is required.",
+        });
+
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | Make Sure Email Is Verified
+      |--------------------------------------------------------------------------
+      */
+
+      if (!firebase_user.email_verified) {
+
+        return res.status(403).json({
+          success: false,
+          message:
+            "Please verify your email before completing registration.",
+        });
+
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | Request Body
+      |--------------------------------------------------------------------------
+      */
+
+      const data = req.body;
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | Required Fields
+      |--------------------------------------------------------------------------
+      */
+
+      const requiredFields = [
+        "first_name",
+        "last_name",
+        "school_name",
+      ];
+
+
+      for (const field of requiredFields) {
+
+        if (
+          !data[field] ||
+          String(data[field]).trim() === ""
+        ) {
+
+          return res.status(400).json({
+
+            success: false,
+
+            message:
+              `${field} is required.`,
+
+          });
+
+        }
+
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | Complete Registration
+      |--------------------------------------------------------------------------
+      */
+
+      const result =
+        await schoolAdminRegistrationService({
+          firebase_user,
+          data,
+        });
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | Response
+      |--------------------------------------------------------------------------
+      */
+
+      return res.status(201).json({
+
+        success: true,
+
+        message:
+          "School Admin registration completed successfully.",
+
+        data: result,
+
+      });
+
+
+    } catch (error) {
+
+      console.error(
+        "School Admin registration error:",
+        error
+      );
+
+
+      return res.status(400).json({
+
+        success: false,
+
+        message:
+          error.message ||
+          "Unable to complete School Admin registration.",
+
+      });
+
+    }
+
   };

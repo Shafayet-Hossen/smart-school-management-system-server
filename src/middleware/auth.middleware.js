@@ -49,16 +49,16 @@ export const authenticate = async (
     // Verify Firebase ID Token
     // --------------------------------------
 
-    const firebaseUser =
+    const firebase_user =
       await admin.verifyIdToken(idToken);
-    console.log("FirebaseUser:",firebaseUser)
+    console.log("FirebaseUser:",firebase_user)
     // --------------------------------------
     // Find Application User in MongoDB
     // --------------------------------------
 
     const user = 
       await findUserByFirebaseUid(
-        firebaseUser.uid
+        firebase_user.uid
       );
 
     if (!user) {
@@ -85,14 +85,14 @@ export const authenticate = async (
     // Attach Authentication Context
     // --------------------------------------
 
-    req.firebaseUser = firebaseUser;
+    req.firebase_user = firebase_user;
 
     req.user = user;
-
+    console.log("Authentication",req.user)
     req.auth = {
-      userId: user.user_id,
-      firebaseUid: firebaseUser.uid,
-      schoolId: user.school_id,
+      user_id: firebase_user.uid,
+      firebase_uid: firebase_user.uid,
+      school_id: user.school_id,
       role: user.role,
     };
 
@@ -101,7 +101,7 @@ export const authenticate = async (
     // --------------------------------------
 
     await updateUserLastLogin(
-      user.user_id
+      firebase_user.uid
     );
 
     next();

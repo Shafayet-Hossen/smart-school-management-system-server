@@ -1,4 +1,4 @@
-import { getDb } from "../database/mongodb";
+import { getDb } from "../database/mongodb.js";
 
 
 export const submitAssignment = async (

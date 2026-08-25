@@ -15,16 +15,20 @@ import {
 import {
   tenantMiddleware,
 } from "../middleware/tenant.middleware.js";
+import { 
+  createAttendance, 
+  deleteAttendance, 
+  getClassAttendance, 
+  getMyAttendance, 
+  getMyAttendanceSummary, 
+  getStudentAttendance, 
+  updateAttendance } from "../controllers/attendance.controller.js";
 
-// import {
-//   getTeachers,
-//   getTeacherById,
-//   createTeacher,
-// } from "../controllers/teacher.controller.js";
 
-const router = express.Router();
 
-router.post(
+const attendanceRoutes = express.Router();
+
+attendanceRoutes.post(
   "/",
   authenticateJWT,
   requireRoles(
@@ -32,10 +36,10 @@ router.post(
     ROLES.TEACHER
   ),
   tenantMiddleware,
-  markAttendance
+  createAttendance
 );
 
-router.post(
+attendanceRoutes.post(
     "/face-recognition",
     authenticateJWT,
     requireRoles(
@@ -43,27 +47,79 @@ router.post(
         ROLES.TEACHER
     ),
     tenantMiddleware,
-    processFaceAttendance
+    // processFaceAttendance
 );
 
-router.post(
+attendanceRoutes.post(
   "/",
   authenticateJWT,
   requireRoles(
     ROLES.SCHOOL_ADMIN
   ),
   tenantMiddleware,
-  createTeacher
+  // createTeacher
 );
 
-// router.patch(
-//   "/:studentId",
-//   authenticateJWT,
-//   requireRoles(
-//     ROLES.SCHOOL_ADMIN
-//   ),
-//   tenantMiddleware,
-//   updateStudent
-// )
+attendanceRoutes.get(
+  "/",
+  authenticateJWT,
+  requireRoles(
+    ROLES.SCHOOL_ADMIN,
+    ROLES.TEACHER
+  ),
+  tenantMiddleware,
+  getClassAttendance
+);
 
-export default router;
+attendanceRoutes.get(
+  "/student/:student_id",
+  authenticateJWT,
+  requireRoles(
+    ROLES.SCHOOL_ADMIN,
+    ROLES.TEACHER
+  ),
+  tenantMiddleware,
+  getStudentAttendance
+);
+
+attendanceRoutes.get(
+  "/me",
+  authenticateJWT,
+  requireRoles(
+    ROLES.STUDENT
+  ),
+  tenantMiddleware,
+  getMyAttendance
+);
+
+attendanceRoutes.get(
+  "/me/summary",
+  authenticateJWT,
+  requireRoles(
+    ROLES.STUDENT
+  ),
+  tenantMiddleware,
+  getMyAttendanceSummary
+);
+
+attendanceRoutes.patch(
+  "/:attendance_id",
+  authenticateJWT,
+  requireRoles(
+    ROLES.SCHOOL_ADMIN,
+    ROLES.TEACHER
+  ),
+  tenantMiddleware,
+  updateAttendance
+);
+
+attendanceRoutes.delete(
+  "/:attendance_id",
+  authenticateJWT,
+  requireRoles(
+    ROLES.SCHOOL_ADMIN,
+  ),
+  tenantMiddleware,
+  deleteAttendance
+);
+export default attendanceRoutes;

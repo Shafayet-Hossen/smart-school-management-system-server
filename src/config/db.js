@@ -1,53 +1,53 @@
-import { MongoClient } from "mongodb";
-import dotenv from "dotenv";
+// import { MongoClient } from "mongodb";
+// import dotenv from "dotenv";
 
-dotenv.config();
+// dotenv.config();
 
-const uri = process.env.MONGODB_URI;
-const dbName = process.env.DB_NAME;
+// const uri = process.env.MONGODB_URI;
+// const dbName = process.env.DB_NAME;
 
-if (!uri) {
-  throw new Error("MONGODB_URI is not defined");
-}
+// if (!uri) {
+//   throw new Error("MONGODB_URI is not defined");
+// }
 
-if (!dbName) {
-  throw new Error("DB_NAME is not defined");
-}
+// if (!dbName) {
+//   throw new Error("DB_NAME is not defined");
+// }
 
-const client = new MongoClient(uri);
+// const client = new MongoClient(uri);
 
-let database;
+// let database;
 
-export const connectDB = async () => {
-  if (database) {
-    return database;
-  }
+// export const connectDB = async () => {
+//   if (database) {
+//     return database;
+//   }
 
-  try {
-    await client.connect();
+//   try {
+//     await client.connect();
 
-    database = client.db(dbName);
+//     database = client.db(dbName);
 
-    await database.command({ ping: 1 });
+//     await database.command({ ping: 1 });
 
-    console.log("MongoDB connected successfully");
+//     console.log("MongoDB connected successfully");
 
-    return database;
-  } catch (error) {
-    console.error("MongoDB connection failed:", error.message);
-    process.exit(1);
-  }
-};
+//     return database;
+//   } catch (error) {
+//     console.error("MongoDB connection failed:", error.message);
+//     process.exit(1);
+//   }
+// };
 
-export const getDB = () => {
-  if (!database) {
-    throw new Error("Database has not been connected");
-  }
+// export const getDB = () => {
+//   if (!database) {
+//     throw new Error("Database has not been connected");
+//   }
 
-  return database;
-};
+//   return database;
+// };
 
-export const closeDB = async () => {
-  await client.close();
-  database = null;
-};
+// export const closeDB = async () => {
+//   await client.close();
+//   database = null;
+// };

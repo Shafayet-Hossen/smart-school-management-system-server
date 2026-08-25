@@ -9,13 +9,13 @@ import {
  * Generate application JWT.
  */
 export const generateAccessToken = ({
-  userId,
-  schoolId,
+  user_id,
+  school_id,
   role,
 }) => {
   const payload = {
-    user_id: userId,
-    school_id: schoolId,
+    user_id: user_id,
+    school_id: school_id,
     role,
   };
 

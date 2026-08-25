@@ -1,4 +1,4 @@
-import { getDb } from "../database/mongodb";
+import { getDb } from "../database/mongodb.js";
 
 export const createAssignment = async (req, res) => {
   try {
@@ -250,55 +250,6 @@ export const getAssignments = async (req, res) => {
       success: false,
       message:
         "Failed to retrieve assignments"
-    });
-  }
-};
-
-export const getAssignmentById = async (
-  req,
-  res
-) => {
-  try {
-    const db = getDb();
-
-    const { assignment_id } = req.params;
-
-    const filter = {
-      assignment_id: assignment_id,
-      school_id: req.auth.school_id
-    };
-
-    if (req.auth.role === "teacher") {
-      filter.teacher_id =
-        req.auth.teacher_id;
-    }
-
-    const assignment =
-      await db.collection("assignments")
-        .findOne(filter);
-
-    if (!assignment) {
-      return res.status(404).json({
-        success: false,
-        message: "Assignment not found"
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      data: assignment
-    });
-
-  } catch (error) {
-    console.error(
-      "Get assignment error:",
-      error
-    );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        "Failed to retrieve assignment"
     });
   }
 };

@@ -8,12 +8,12 @@ import {
  * into the application's MongoDB users collection.
  */
 export const provisionUser = async ({
-  firebaseUser,
-  schoolId,
+  firebase_user,
+  school_id,
   role,
-  fullName,
+  full_name,
 }) => {
-  if (!firebaseUser?.uid) {
+  if (!firebase_user?.uid) {
     throw new Error(
       "Firebase user UID is required"
     );

@@ -1,5 +1,4 @@
 import { ObjectId } from "mongodb";
-import { getDB } from "../config/db.js";
 import { getDb } from "../database/mongodb.js";
 
 export const getStudentById = async (req, res) => {

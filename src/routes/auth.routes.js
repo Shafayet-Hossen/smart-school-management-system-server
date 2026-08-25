@@ -2,9 +2,10 @@ import express from "express";
 import {
   authenticate,
 } from "../middleware/auth.middleware.js";
-import { provisionCurrentUser } from "../controllers/auth.controller.js";
+import { provisionCurrentUser, schoolAdminRegistrationController } from "../controllers/auth.controller.js";
 import { loginWithFirebase } from "../controllers/auth.controller.js";
 import { authenticateJWT } from "../middleware/jwt.middleware.js";
+import { authenticateReg } from "../middleware/auth.register.middleware.js";
 const authRoutes = express.Router();
 
 /**
@@ -43,20 +44,22 @@ authRoutes.get("/jwt-test",
       message: "JWT authentication successful",
 
       auth: {
-      user_id:
-        req.auth.userId,
+        user_id:
+          req.auth.userId,
 
-      school_id:
-        req.auth.schoolId,
+        school_id:
+          req.auth.schoolId,
 
-      role:
-        req.auth.role,
-    },
-  });
-}
+        role:
+          req.auth.role,
+      },
+    });
+  }
 );
 
-authRoutes.post("/provision", authenticate, provisionCurrentUser);
+authRoutes.post("/school_admin/complete",     
+    authenticateReg, 
+    schoolAdminRegistrationController);
 
 authRoutes.post("/login", authenticate, loginWithFirebase);
 

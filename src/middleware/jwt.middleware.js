@@ -11,7 +11,7 @@ export const authenticateJWT = async(
   try {
     const authorization =
       req.headers.authorization;
-    // console.log("Authorization header:", authorization);
+    console.log("Authorization headerJWT:", req.headers);
     const db = getDb();
     if (!authorization) {
       return res.status(401).json({
@@ -61,6 +61,8 @@ export const authenticateJWT = async(
       return res;
     }
 
+    // console.log("response",res);
+
     if(looksLikeFirebase){
       payload = await admin.verifyIdToken(token);
       
@@ -75,16 +77,26 @@ export const authenticateJWT = async(
         user_id: payload.user_id??payload.sub,
         school_id: payload.school_id??payload.schoolId??null,
         role: payload.role??payload.roles??null,
+        email: payload.email??null,
       };
 
       req.jwt = payload;
     } else{
       payload = verifyAccessToken(token);
+      const userObj =  await result(payload); 
+      payload.school_id = userObj.school_id;
+      payload.role = userObj.role;
+      payload.email = userObj.email;
+      // console.log("userObject",userObj)
+      // console.log("payload",payload)
+
       req.auth={
         user_id: payload.user_id??payload.sub ?? null,
         school_id: payload.school_id??payload.schoolId??null,
         role: payload.role??null,
+        email: payload.email??null,
       };
+      console.log("jwt types",req.auth)
       req.jwt = payload;
     }
 

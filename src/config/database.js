@@ -1,7 +1,7 @@
-import { getDB } from "./db.js";
+import { getDb } from "../database/mongodb.js";
 
 export const getCollection = (collectionName) => {
-  const db = getDB();
+  const db = getDb();
 
   return db.collection(collectionName);
 };

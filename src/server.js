@@ -19,6 +19,11 @@ import examRoutes from "./routes/exam.routes.js";
 import resultRoutes from "./routes/result.routes.js";
 import assignmentRoutes from "./routes/assignment.routes.js";
 import assignemntSubmissionRoutes from "./routes/assignmentSubmission.routes.js";
+import studentDashboardRoutes from "./routes/studentDashboard.routes.js";
+import attendanceRoutes from "./routes/attendance.routes.js";
+import attendanceAnalyticsRoutes from "./routes/attendanceAnalytics.routes.js";
+import parentRoutes from "./routes/parent.routes.js";
+import parentDashboardRoutes from "./routes/parentDashboard.routes.js";
 
 
 // dotenv.config();
@@ -66,6 +71,17 @@ app.use("/api/v1/exam-results",resultRoutes);
 app.use("/api/v1/assignments",assignmentRoutes);
 
 app.use("/api/v1/assignment-submissions",assignemntSubmissionRoutes);
+
+app.use("/api/v1/student",studentDashboardRoutes);
+
+app.use("/api/v1/attendance",attendanceRoutes);
+
+app.use("/api/v1/attendance-analytics",attendanceAnalyticsRoutes)
+
+app.use("/api/v1/parents",parentRoutes);
+
+app.use("/api/v1/parent-dashboard",parentDashboardRoutes);
+
 // app.use("/api/v1/schools",schoolRoutes);
 
 // app.use("/api/v1/attendance",attendanceRoutes);
