@@ -24,6 +24,8 @@ import attendanceRoutes from "./routes/attendance.routes.js";
 import attendanceAnalyticsRoutes from "./routes/attendanceAnalytics.routes.js";
 import parentRoutes from "./routes/parent.routes.js";
 import parentDashboardRoutes from "./routes/parentDashboard.routes.js";
+import schoolAdminRoutes from "./routes/school_admin.routes.js";
+
 
 
 // dotenv.config();
@@ -53,6 +55,8 @@ app.use("/api/health/firebase",firebaseTest);
 app.use("/api/v1/auth", authRoutes);
 
 app.use("/api/v1/rbac-test",rbacTestRoutes);
+
+app.use("/api/v1/school-admin",schoolAdminRoutes)
 
 app.use("/api/v1/students",studentRoutes);
 

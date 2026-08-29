@@ -1,10 +1,5 @@
 import admin from "../config/firebase-admin.js";
 
-import {
-    findUserByFirebaseUid,
-    updateUserLastLogin,
-} from "../repositories/user.repository.js";
-
 export const authenticateReg = async (
     req,
     res,

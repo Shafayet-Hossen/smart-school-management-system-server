@@ -224,23 +224,23 @@ export const initializeIndexes = async () => {
    * =====================================================
    */
 
-  const academic_classes =
-    db.collection("academic_classes");
+  const classes =
+    db.collection("classes");
+
+  // await ensureIndex(
+  //   classes,
+  //   { class_code: 1 },
+  //   {
+  //     name: "class_code_unique",
+  //     unique: true,
+  //   }
+  // );
 
   await ensureIndex(
-    academic_classes,
-    { class_id: 1 },
-    {
-      name: "class_id_unique",
-      unique: true,
-    }
-  );
-
-  await ensureIndex(
-    academic_classes,
+    classes,
     {
       school_id: 1,
-      class_name: 1,
+      name: 1,
     },
     {
       name: "school_class_name_unique",
@@ -249,13 +249,13 @@ export const initializeIndexes = async () => {
   );
 
   await ensureIndex(
-    academic_classes,
+    classes,
     {
-      class_id: 1,
+      class_code: 1,
       school_id: 1,
     },
     {
-      name: "class_school_id_unique",
+      name: "class_code_school_id_unique",
       unique: true,
     }
   );
@@ -269,21 +269,21 @@ export const initializeIndexes = async () => {
   const sections =
     db.collection("sections");
 
-  await ensureIndex(
-    sections,
-    { section_id: 1 },
-    {
-      name: "section_id_unique",
-      unique: true,
-    }
-  );
+  // await ensureIndex(
+  //   sections,
+  //   { section_code: 1 },
+  //   {
+  //     name: "section_code_unique",
+  //     unique: true,
+  //   }
+  // );
 
   await ensureIndex(
     sections,
     {
       school_id: 1,
-      class_id: 1,
-      section_name: 1,
+      class_code: 1,
+      section_code: 1,
     },
     {
       name: "school_class_section_unique",
@@ -356,37 +356,61 @@ export const initializeIndexes = async () => {
 
   await ensureIndex(
     students,
-    { student_id: 1 },
     {
-      name: "student_id_unique",
+      student_id: 1,
+      email: 1,
+    },
+    {
+      name: "student_id_email_unique",
       unique: true,
     }
   );
 
+  // await ensureIndex(
+  //   students,
+  //   {
+  //     school_id: 1,
+  //     roll_number: 1,
+  //   },
+  //   {
+  //     name: "school_roll_number_unique",
+  //     unique: true,
+  //   }
+  // );
+
+  // await ensureIndex(
+  //   students,
+  //   {
+  //     school_id: 1,
+  //     class_id: 1,
+  //     section_id: 1,
+  //   },
+  //   {
+  //     name: "student_school_class_section",
+  //     unique: true,
+  //   }
+  // );
+  /*
+     * =====================================================
+     * STUDENTS
+     * =====================================================
+     */
+
+  const studentsRequest =
+    db.collection("student_requests");
+
   await ensureIndex(
-    students,
+    studentsRequest,
     {
-      school_id: 1,
-      roll_number: 1,
+      student_id: 1,
+      email: 1,
     },
     {
-      name: "school_roll_number_unique",
+      name: "studentsRequest_id_email_unique",
       unique: true,
     }
   );
 
-  await ensureIndex(
-    students,
-    {
-      school_id: 1,
-      class_id: 1,
-      section_id: 1,
-    },
-    {
-      name: "student_school_class_section",
-      unique: true,
-    }
-  );
 
   /*
    * =====================================================
@@ -542,6 +566,24 @@ export const initializeIndexes = async () => {
   //     name: parents_school_email_unique,
   //   },
   // );
+
+  /*
+     * =====================================================
+     * PARENTS Request
+     * =====================================================
+     */
+
+  const parentRequest =
+    db.collection("parent_school_requests");
+
+  await ensureIndex(
+    parentRequest,
+    { parent_request_id: 1 },
+    {
+      name: "parent_request_unique",
+      unique: true,
+    }
+  );
 
   /*
    * =====================================================

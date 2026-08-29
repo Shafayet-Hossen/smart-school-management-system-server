@@ -56,7 +56,7 @@ export const authenticateJWT = async(
       typeof alg === "string" && alg.startsWith("RS") || (typeof iss === "string" && iss.includes("securetoken.google.com"))
 
     const result = async(obj)=>{
-      const query = {user_id: obj.user_id}
+      const query = {firebase_uid: obj.uid}
       const res= await db.collection("users").findOne(query);
       return res;
     }
@@ -65,12 +65,13 @@ export const authenticateJWT = async(
 
     if(looksLikeFirebase){
       payload = await admin.verifyIdToken(token);
-      
+      console.log("payload",payload)
       const userObj =  await result(payload); 
       payload.school_id = userObj.school_id;
       payload.role = userObj.role;
+      payload.user_id = userObj.user_id;
 
-      // console.log("userObj:",userObj);
+      console.log("userObj:",userObj);
 
       // console.log("Payload:",payload);
       req.auth = {

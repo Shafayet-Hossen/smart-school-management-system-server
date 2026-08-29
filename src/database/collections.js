@@ -7,7 +7,7 @@ export const COLLECTIONS = {
   TEACHERS: "teachers",
   PARENTS: "parents",
 
-  ACADEMIC_CLASSES: "academic_classes",
+  ACADEMIC_CLASSES: "classes",
   SECTIONS: "sections",
   SUBJECTS: "subjects",
 
