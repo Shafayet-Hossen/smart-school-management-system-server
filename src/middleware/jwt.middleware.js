@@ -3,7 +3,7 @@ import admin from "../config/firebase-admin.js";
 import jwt from "jsonwebtoken";
 import { getDb } from "../database/mongodb.js";
 
-export const authenticateJWT = async(
+export const authenticateJWT = async (
   req,
   res,
   next
@@ -11,7 +11,7 @@ export const authenticateJWT = async(
   try {
     const authorization =
       req.headers.authorization;
-    console.log("Authorization headerJWT:", req.headers);
+    // console.log("Authorization headerJWT:", req.headers);
     const db = getDb();
     if (!authorization) {
       return res.status(401).json({
@@ -36,7 +36,7 @@ export const authenticateJWT = async(
         .substring(7)
         .trim();
     // console.log(token)
-    
+
 
     if (!token) {
       return res.status(401).json({
@@ -46,58 +46,71 @@ export const authenticateJWT = async(
       });
     }
 
-    const decoded = jwt.decode(token,{complete:true})||{};
+    const decoded = jwt.decode(token, { complete: true }) || {};
     const alg = decoded.header?.alg;
     const iss = decoded.payload?.iss;
 
     let payload;
 
-    const looksLikeFirebase = 
+    const looksLikeFirebase =
       typeof alg === "string" && alg.startsWith("RS") || (typeof iss === "string" && iss.includes("securetoken.google.com"))
 
-    const result = async(obj)=>{
-      const query = {firebase_uid: obj.uid}
-      const res= await db.collection("users").findOne(query);
+    const result = async (obj) => {
+      const query = { firebase_uid: obj.uid }
+      const res = await db.collection("users").findOne(query);
       return res;
     }
 
     // console.log("response",res);
 
-    if(looksLikeFirebase){
+    if (looksLikeFirebase) {
       payload = await admin.verifyIdToken(token);
-      console.log("payload",payload)
-      const userObj =  await result(payload); 
+      console.log("payload", payload)
+      const userObj = await result(payload);
       payload.school_id = userObj.school_id;
       payload.role = userObj.role;
       payload.user_id = userObj.user_id;
+      payload.first_name = userObj.first_name;
+      payload.last_name = userObj.last_name;
 
-      console.log("userObj:",userObj);
+      console.log("userObj:", userObj);
 
       // console.log("Payload:",payload);
       req.auth = {
-        user_id: payload.user_id??payload.sub,
-        school_id: payload.school_id??payload.schoolId??null,
-        role: payload.role??payload.roles??null,
-        email: payload.email??null,
+        firebase_uid: payload.uid,
+        user_id: payload.user_id ?? payload.sub,
+        school_id: payload.school_id ?? payload.schoolId ?? null,
+        role: payload.role ?? payload.roles ?? null,
+        email: payload.email ?? null,
+        first_name: payload.first_name ?? null,
+        last_name: payload.last_name ?? null,
       };
 
       req.jwt = payload;
-    } else{
+    } else {
       payload = verifyAccessToken(token);
-      const userObj =  await result(payload); 
+      const userObj = await result(payload);
       payload.school_id = userObj.school_id;
       payload.role = userObj.role;
       payload.email = userObj.email;
+      payload.first_name = userObj.first_name;
+      payload.last_name = userObj.last_name;
+
       // console.log("userObject",userObj)
       // console.log("payload",payload)
 
-      req.auth={
-        user_id: payload.user_id??payload.sub ?? null,
-        school_id: payload.school_id??payload.schoolId??null,
-        role: payload.role??null,
-        email: payload.email??null,
+      req.auth = {
+        firebase_uid: userObj.firebase_uid,
+        user_id: payload.user_id ?? payload.sub ?? null,
+        school_id: payload.school_id ?? payload.schoolId ?? null,
+        role: payload.role ?? null,
+        email: payload.email ?? null,
+        first_name: payload.first_name ?? null,
+        last_name: payload.last_name ?? null,
       };
-      console.log("jwt types",req.auth)
+
+      console.log("req.auth",req.auth)
+      console.log("jwt types", req.auth)
       req.jwt = payload;
     }
 

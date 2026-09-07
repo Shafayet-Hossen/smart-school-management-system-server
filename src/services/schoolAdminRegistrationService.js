@@ -114,7 +114,7 @@ export const schoolAdminRegistrationService = async ({
     const school_id =
         `SCH-${String(schoolCount + 1).padStart(4, "0")}`;
 
-    // const school_id = new ObjectId();
+    
 
     //    for User Id
     const userCount = await db

@@ -7,6 +7,7 @@ import { schoolAdminRegistrationService } from "../services/schoolAdminRegistrat
 import { teacherRegistrationService } from "../services/teacherRegistrationService.js";
 import { studentRegistrationService } from "../services/studentRegistrationService.js";
 import { parentRegistrationService } from "../services/parentRegistrationService.js";
+import firebaseTest from "../routes/firebase-test.routes.js";
 
 
 
@@ -122,7 +123,7 @@ export const provisionCurrentUser = async (req, res) => {
 
 export const loginWithFirebase = async (req, res) => {
   try {
-    const user = req.user;
+    const user = req.auth;
 
     if (!user) {
       return res.status(401).json({
@@ -153,14 +154,19 @@ export const loginWithFirebase = async (req, res) => {
         "1d",
 
       user: {
+        firebase_uid: user.firebase_uid,
+
         user_id:
-          req.auth.user_id,
+          user.user_id,
 
         email:
           user.email,
 
         first_name:
           user.first_name,
+
+        last_name:
+          user.last_name,
 
         school_id:
           user.school_id,
@@ -191,14 +197,7 @@ export const schoolAdminRegistrationController = async (req, res) => {
 
   try {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Firebase User
-    |--------------------------------------------------------------------------
-    */
-
-    const firebase_user =
-      req.firebase_user;
+    const firebase_user =  req.firebase_user;
 
 
     if (!firebase_user) {
@@ -211,13 +210,6 @@ export const schoolAdminRegistrationController = async (req, res) => {
 
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | Make Sure Email Is Verified
-    |--------------------------------------------------------------------------
-    */
-
     if (!firebase_user.email_verified) {
 
       return res.status(403).json({
@@ -228,21 +220,8 @@ export const schoolAdminRegistrationController = async (req, res) => {
 
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | Request Body
-    |--------------------------------------------------------------------------
-    */
-
     const data = req.body;
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Required Fields
-    |--------------------------------------------------------------------------
-    */
+    
 
     const requiredFields = [
       "first_name",

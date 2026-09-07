@@ -25,6 +25,8 @@ import attendanceAnalyticsRoutes from "./routes/attendanceAnalytics.routes.js";
 import parentRoutes from "./routes/parent.routes.js";
 import parentDashboardRoutes from "./routes/parentDashboard.routes.js";
 import schoolAdminRoutes from "./routes/school_admin.routes.js";
+import profileRoutes from "./routes/profile.routes.js";
+import sectionRoutes from "./routes/section.routes.js";
 
 
 
@@ -46,15 +48,7 @@ app.use(express.json());
 
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api/health",healthRoutes);
-
-app.use("/api/v1/auth-test", authTestRoutes);
-
-app.use("/api/health/firebase",firebaseTest);
-
 app.use("/api/v1/auth", authRoutes);
-
-app.use("/api/v1/rbac-test",rbacTestRoutes);
 
 app.use("/api/v1/school-admin",schoolAdminRoutes)
 
@@ -62,7 +56,15 @@ app.use("/api/v1/students",studentRoutes);
 
 app.use("/api/v1/teachers",teacherRoutes);
 
+app.use("/api/v1/parents",parentRoutes);
+
+app.use("/api/v1/attendance",attendanceRoutes);
+
+app.use("/api/v1/profile", profileRoutes);
+
 app.use("/api/v1/classes",classRoutes);
+
+app.use("/api/v1/sections", sectionRoutes);
 
 app.use("/api/v1/subjects",subjectRoutes);
 
@@ -78,29 +80,17 @@ app.use("/api/v1/assignment-submissions",assignemntSubmissionRoutes);
 
 app.use("/api/v1/student",studentDashboardRoutes);
 
-app.use("/api/v1/attendance",attendanceRoutes);
+
 
 app.use("/api/v1/attendance-analytics",attendanceAnalyticsRoutes)
 
-app.use("/api/v1/parents",parentRoutes);
+
 
 app.use("/api/v1/parent-dashboard",parentDashboardRoutes);
 
-// app.use("/api/v1/schools",schoolRoutes);
 
-// app.use("/api/v1/attendance",attendanceRoutes);
 
-// app.use("/api/v1/exams",examRoutes);
-
-// app.use("/api/v1/results",resultRoutes);
-
-// app.use("/api/v1/fees",feeRoutes);
-
-// app.use("/api/v1/performance",performanceRoutes);
-
-// app.use("/api/v1/chat",chatRoutes);
-
-// Basic route
+// Basic route to check if the server is running
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,

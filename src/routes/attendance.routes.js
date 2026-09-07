@@ -16,13 +16,16 @@ import {
   tenantMiddleware,
 } from "../middleware/tenant.middleware.js";
 import { 
-  createAttendance, 
-  deleteAttendance, 
-  getClassAttendance, 
-  getMyAttendance, 
-  getMyAttendanceSummary, 
-  getStudentAttendance, 
-  updateAttendance } from "../controllers/attendance.controller.js";
+  // createAttendance, 
+  // deleteAttendance, 
+  getAttendanceController, 
+  getAttendanceSummaryController, 
+  // getClassAttendance, 
+  // getMyAttendance, 
+  // getMyAttendanceSummary, 
+  // getStudentAttendance, 
+  // updateAttendance 
+} from "../controllers/attendance.controller.js";
 
 
 
@@ -36,7 +39,7 @@ attendanceRoutes.post(
     ROLES.TEACHER
   ),
   tenantMiddleware,
-  createAttendance
+  // createAttendance
 );
 
 attendanceRoutes.post(
@@ -68,7 +71,7 @@ attendanceRoutes.get(
     ROLES.TEACHER
   ),
   tenantMiddleware,
-  getClassAttendance
+  getAttendanceController
 );
 
 attendanceRoutes.get(
@@ -79,7 +82,7 @@ attendanceRoutes.get(
     ROLES.TEACHER
   ),
   tenantMiddleware,
-  getStudentAttendance
+  // getStudentAttendance
 );
 
 attendanceRoutes.get(
@@ -89,17 +92,19 @@ attendanceRoutes.get(
     ROLES.STUDENT
   ),
   tenantMiddleware,
-  getMyAttendance
+  // getMyAttendance
 );
 
 attendanceRoutes.get(
-  "/me/summary",
+  "/summary",
   authenticateJWT,
   requireRoles(
+    ROLES.SCHOOL_ADMIN,
+    ROLES.TEACHER,
     ROLES.STUDENT
   ),
   tenantMiddleware,
-  getMyAttendanceSummary
+  getAttendanceSummaryController
 );
 
 attendanceRoutes.patch(
@@ -110,7 +115,7 @@ attendanceRoutes.patch(
     ROLES.TEACHER
   ),
   tenantMiddleware,
-  updateAttendance
+  // updateAttendance
 );
 
 attendanceRoutes.delete(
@@ -120,6 +125,6 @@ attendanceRoutes.delete(
     ROLES.SCHOOL_ADMIN,
   ),
   tenantMiddleware,
-  deleteAttendance
+  // deleteAttendance
 );
 export default attendanceRoutes;

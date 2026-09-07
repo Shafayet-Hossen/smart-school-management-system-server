@@ -6,6 +6,10 @@ import {
   getTeacherById,
   updateTeacher,
   deleteTeacher,
+  getTeacherClassesController,
+  getTeacherStudentsController,
+  getTeacherAssignmentsController,
+  createTeacherAssignmentController,
 } from "../controllers/teacher.controller.js";
 
 import { authenticateJWT } from "../middleware/jwt.middleware.js";
@@ -20,7 +24,7 @@ teacherRoutes.post(
   "/",
   authenticateJWT,
   requireRoles(ROLES.SCHOOL_ADMIN),
-  tenantMiddleware,
+  // tenantMiddleware,
   createTeacher
 );
 
@@ -36,21 +40,59 @@ teacherRoutes.get(
 );
 
 teacherRoutes.get(
-  "/:teacher_id",
+  "/classes",
+  authenticateJWT,
+  requireRoles(
+    ROLES.TEACHER
+  ),
+  tenantMiddleware,
+  getTeacherClassesController
+);
+
+teacherRoutes.get(
+  "/students",
+  authenticateJWT,
+  requireRoles(
+    ROLES.TEACHER
+  ),
+  tenantMiddleware,
+  getTeacherStudentsController
+);
+
+teacherRoutes.get(
+  "/assignments",
+  authenticateJWT,
+  requireRoles(
+    ROLES.TEACHER
+  ),
+  tenantMiddleware,
+  getTeacherAssignmentsController
+);
+
+teacherRoutes.post(
+  "/assignment",
+  authenticateJWT,
+  requireRoles(
+    ROLES.TEACHER
+  ),
+  tenantMiddleware,
+  createTeacherAssignmentController
+);
+
+teacherRoutes.get(
+  "/:teacherId",
   authenticateJWT,
   requireRoles(
     ROLES.SCHOOL_ADMIN,
     ROLES.TEACHER
   ),
-  tenantMiddleware,
   getTeacherById
 );
 
 teacherRoutes.put(
-  "/:teacher_id",
+  "/:teacherId",
   authenticateJWT,
   requireRoles(ROLES.SCHOOL_ADMIN),
-  tenantMiddleware,
   updateTeacher
 );
 

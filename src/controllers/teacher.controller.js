@@ -1,5 +1,9 @@
-import {getDb} from "../database/mongodb.js";
 import { ObjectId } from "mongodb";
+import { getDb } from "../database/mongodb.js";
+import { getTeacherClasses } from "../services/teacherClassService.js";
+import { getTeacherStudents } from "../services/teacherStudentService.js";
+import { createTeacherAssignment, getTeacherAssignments } from "../services/teacherAssignmentService.js";
+
 
 export const createTeacher = async (req, res) => {
   try {
@@ -11,16 +15,21 @@ export const createTeacher = async (req, res) => {
       email,
       phone,
       employee_id,
+      gender,
+      date_of_birth,
       designation,
       department,
-      subjects = [],
+      qualification,
+      joining_date,
+      subject,
     } = req.body;
 
     if (
       !first_name ||
       !last_name ||
-      !email ||
-      !employee_id
+      !email 
+      // ||
+      // !employee_id
     ) {
       return res.status(400).json({
         success: false,
@@ -49,9 +58,7 @@ export const createTeacher = async (req, res) => {
 
     const teacherCount = await db
       .collection("teachers")
-      .countDocuments({
-        school_id: req.auth.school_id,
-      });
+      .countDocuments();
 
     const teacher_id =
       `TCH-${String(teacherCount + 1).padStart(4, "0")}`;
@@ -61,16 +68,13 @@ export const createTeacher = async (req, res) => {
     const teacher = {
       teacher_id: teacher_id,
       school_id: req.auth.school_id,
-
-      user_id: req.auth.user_id || null,
-
       first_name: first_name.trim(),
       last_name: last_name.trim(),
 
       email: normalizedEmail,
       phone: phone?.trim() || null,
 
-      employee_id: employee_id.trim(),
+      // employee_id: employee_id.trim(),
 
       designation:
         designation?.trim() || null,
@@ -78,11 +82,20 @@ export const createTeacher = async (req, res) => {
       department:
         department?.trim() || null,
 
-      subjects: Array.isArray(subjects)
-        ? subjects
-        : [],
+      subject: subject?.trim() || null,
 
-      status: "active",
+      gender: gender?.trim() || null,
+
+      date_of_birth:
+        date_of_birth?.trim() || null,
+
+      qualification:
+        qualification?.trim() || null,
+
+      joining_date:
+        joining_date?.trim() || null,
+
+      status: "invited",
 
       created_at: now,
       updated_at: now,
@@ -132,7 +145,7 @@ export const getTeachers = async (req, res) => {
 
     const filter = {
       school_id: req.auth.school_id,
-      status: "active",
+      // status: "active",
     };
 
     const [teachers, total] =
@@ -187,10 +200,10 @@ export const getTeacherById = async (
   try {
     const db = getDb();
 
-    const { teacher_id } = req.params;
-    console.log("Teacher_ID:", teacher_id);
+    const { teacherId } = req.params;
+    console.log("Teacher_ID:", teacherId);
 
-    if (!teacher_id) {
+    if (!teacherId) {
       return res.status(400).json({
         success: false,
         message: "Teacher ID is required",
@@ -200,7 +213,7 @@ export const getTeacherById = async (
     const teacher = await db
       .collection("teachers")
       .findOne({
-        teacher_id: teacher_id,
+        _id: new ObjectId(teacherId),
         school_id: req.auth.school_id,
       });
 
@@ -236,9 +249,9 @@ export const updateTeacher = async (
   try {
     const db = getDb();
 
-    const { teacher_id } = req.params;
+    const { teacherId } = req.params;
 
-    if (!teacher_id) {
+    if (!teacherId) {
       return res.status(400).json({
         success: false,
         message: "Teacher ID is required",
@@ -253,8 +266,16 @@ export const updateTeacher = async (
       employee_id,
       designation,
       department,
-      subjects,
+      subject,
       status,
+      nid,
+      gender,
+      date_of_birth,
+      qualification,
+      joining_date,
+      employment_type,
+      address,
+
     } = req.body;
 
     const updateData = {};
@@ -294,23 +315,45 @@ export const updateTeacher = async (
         department.trim();
     }
 
-    if (subjects !== undefined) {
-      if (!Array.isArray(subjects)) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "subjects must be an array",
-        });
-      }
-
-      updateData.subjects = subjects;
+    if (subject !== undefined) {
+      updateData.subjects = subject.trim();
     }
+
+    if (nid !== undefined) {
+      updateData.nid = nid.trim();
+    }
+
+    if (gender !== undefined) {
+      updateData.gender = gender.trim();
+    }
+
+    if (date_of_birth !== undefined) {
+      updateData.date_of_birth = date_of_birth.trim();
+    }
+
+    if (qualification !== undefined) {
+      updateData.qualification = qualification.trim();
+    }
+
+    if (joining_date !== undefined) {
+      updateData.joining_date = joining_date.trim();
+    }
+
+    if (employment_type !== undefined) {
+      updateData.employment_type = employment_type.trim();
+    }
+
+    if (address !== undefined) {
+      updateData.address = address.trim();
+    }
+
 
     if (status !== undefined) {
       const allowedStatuses = [
         "active",
         "inactive",
         "resigned",
+        "invited",
       ];
 
       if (
@@ -341,7 +384,7 @@ export const updateTeacher = async (
       .collection("teachers")
       .findOneAndUpdate(
         {
-          teacher_id: teacher_id,
+          _id: new ObjectId(teacherId),
           school_id: req.auth.school_id,
         },
         {
@@ -385,7 +428,7 @@ export const deleteTeacher = async (
   try {
     const db = getDb();
 
-    const { teacher_id } = req.params;
+    const { teacherId } = req.params;
 
     if (!teacher_id) {
       return res.status(400).json({
@@ -438,6 +481,121 @@ export const deleteTeacher = async (
     return res.status(500).json({
       success: false,
       message: "Failed to delete teacher",
+    });
+  }
+};
+
+export const getTeacherClassesController = async (req, res) => {
+  try {
+    const classes = await getTeacherClasses(req.auth);
+
+    res.status(200).json({
+      success: true,
+      message: "Teacher classes retrieved successfully",
+      data: classes,
+    });
+  } catch (error) {
+    console.error("Get teacher classes error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message || "Failed to retrieve teacher classes",
+    });
+  }
+};
+
+export const getTeacherStudentsController = async (req, res) => {
+  try {
+    const {
+      search = "",
+      class_id,
+      section_id,
+    } = req.query;
+
+    const result = await getTeacherStudents(req.auth, {
+      search,
+      class_id,
+      section_id,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Teacher students retrieved successfully",
+      data: result.students,
+      total: result.total,
+    });
+  } catch (error) {
+    console.error("Get teacher students error:", error);
+
+    res.status(500).json({
+      success: false,
+      message:
+        error.message || "Failed to retrieve teacher students",
+    });
+  }
+};
+
+export const getTeacherAssignmentsController =
+  async (req, res) => {
+    try {
+      const {
+        search = "",
+        class_id,
+        section_id,
+        status,
+      } = req.query;
+
+      const assignments =
+        await getTeacherAssignments(
+          req.auth,
+          {
+            search,
+            class_id,
+            section_id,
+            status,
+          }
+        );
+
+      res.status(200).json({
+        success: true,
+        message:
+          "Assignments retrieved successfully",
+        data: assignments,
+      });
+    } catch (error) {
+      console.error(
+        "Get teacher assignments error:",
+        error
+      );
+
+      res.status(500).json({
+        success: false,
+        message:
+          error.message ||
+          "Failed to retrieve assignments",
+      });
+    }
+  };
+
+export const createTeacherAssignmentController = async (req, res) => {
+  try {
+    const assignment = await createTeacherAssignment(
+      req.auth,
+      req.body
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Assignment created successfully",
+      data: assignment,
+    });
+  } catch (error) {
+    console.error("Create teacher assignment error:", error);
+
+    return res.status(400).json({
+      success: false,
+      message:
+        error.message || "Failed to create assignment",
     });
   }
 };

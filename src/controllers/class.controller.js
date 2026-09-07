@@ -6,31 +6,28 @@ export const createClass = async (req, res) => {
     const db = getDb();
 
     const {
-      class_name,
-      class_code,
-      class_description,
+      name,
+      status,
+      description,
     } = req.body;
 
-    if (!class_name || !class_code) {
+    if (!name || !status) {
       return res.status(400).json({
         success: false,
-        message: "Class name and class code are required",
+        message: "Class name and status are required",
       });
     }
 
-    const normalizedName = class_name.trim();
-    const normalizedCode = class_code.trim().toUpperCase();
-
+    const normalizedName = name.trim();
+    const normalizedStatus = status.trim().toLowerCase();
+    // console.log("Normalized name:", normalizedName);
     const existingClass = await db
-      .collection("academic_classes")
+      .collection("classes")
       .findOne({
         school_id: req.auth.school_id,
-        $or: [
-          { class_name: normalizedName },
-          { class_code: normalizedCode },
-        ],
+        name: normalizedName
       });
-
+    // console.log("Existing class:", existingClass);
     if (existingClass) {
       return res.status(409).json({
         success: false,
@@ -40,25 +37,24 @@ export const createClass = async (req, res) => {
     }
 
     const classCount = await db
-      .collection("academic_classes")
+      .collection("classes")
       .countDocuments({
         school_id: req.auth.school_id,
       });
 
-    const class_id =
+    const class_code =
       `CLS-${String(classCount + 1).padStart(4, "0")}`;
 
     const now = new Date();
 
     const classDocument = {
-      class_id: class_id,
+      class_code: class_code,
       school_id: req.auth.school_id,
 
-      class_name: normalizedName,
-      class_code: normalizedCode,
+      name: normalizedName,
 
       description:
-        class_description?.trim() || null,
+        description?.trim() || null,
 
       status: "active",
 
@@ -66,7 +62,7 @@ export const createClass = async (req, res) => {
       updated_at: now,
     };
 
-    await db.collection("academic_classes").insertOne(
+    await db.collection("classes").insertOne(
       classDocument
     );
 
@@ -94,15 +90,16 @@ export const getClasses = async (req, res) => {
     const db = getDb();
 
     const classes = await db
-      .collection("academic_classes")
+      .collection("classes")
       .find({
         school_id: req.auth.school_id,
         status: "active",
       })
       .sort({
-        class_name: 1,
+        name: -1,
       })
       .toArray();
+
 
     return res.status(200).json({
       success: true,
@@ -139,7 +136,7 @@ export const getClassById = async (
     }
 
     const classDocument = await db
-      .collection("academic_classes")
+      .collection("classes")
       .findOne({
         class_id: class_id,
         school_id: req.auth.school_id,

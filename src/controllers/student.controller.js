@@ -5,10 +5,10 @@ export const getStudentById = async (req, res) => {
   try {
     const db = getDb();
 
-    const { student_id } = req.params;
-    console.log("student_params:", student_id);
+    const { studentId } = req.params;
+    console.log("student_params:", studentId);
 
-    if(!student_id){
+    if(!studentId){
       return res.status(400).json({
         success: false,
         message: "Student ID is required",
@@ -16,18 +16,18 @@ export const getStudentById = async (req, res) => {
     }
 
     // Validate MongoDB ObjectId
-    // if (!ObjectId.isValid(student_id)) {
-    //   return res.status(400).json({
-    //     success: false,
-    //     message: "Invalid student ID",
-    //   });
-    // }
+    if (!ObjectId.isValid(studentId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid student ID",
+      });
+    }
 
     // Multi-tenant protection
     const student = await db
       .collection("students")
       .findOne({
-        student_id: student_id,
+        _id: new ObjectId(studentId),
         school_id: req.auth.school_id,
         status: "active",
       });
@@ -72,8 +72,14 @@ export const createStudent = async (req, res) => {
       date_of_birth,
       gender,
       roll_number,
-      class_id,
-      guardian,
+      class_code,
+      guardian_name,
+      guardian_phone,
+      address,
+      status,
+      section_id,
+      student_id,
+
     } = req.body;
 
     // Validate required fields
@@ -86,7 +92,7 @@ export const createStudent = async (req, res) => {
 
     // school_id comes from authenticated JWT
     const school_id = req.auth.school_id;
-    console.log("school_id:", school_id);
+    // console.log("school_id:", school_id);
     const student = {
       student_id: generateStudentId(),
       school_id,
@@ -100,11 +106,14 @@ export const createStudent = async (req, res) => {
       date_of_birth: date_of_birth || null,
       gender: gender || null,
 
-      class_id: class_id || null,
+      class_code: class_code || null,
+      section_id: section_id || null,
 
-      guardian: guardian || null,
-
-      status: "active",
+      guardian_name: guardian_name || null,
+      guardian_phone: guardian_phone  || null,
+      address: address?.trim() || null,
+      student_id: student_id || null,
+      status: status || "active",
 
       created_at: new Date(),
       updated_at: new Date(),

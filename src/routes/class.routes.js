@@ -29,7 +29,8 @@ classRoutes.get(
   authenticateJWT,
   requireRoles(
     ROLES.SCHOOL_ADMIN,
-    ROLES.TEACHER
+    ROLES.TEACHER,
+    ROLES.STUDENT
   ),
   tenantMiddleware,
   getClasses

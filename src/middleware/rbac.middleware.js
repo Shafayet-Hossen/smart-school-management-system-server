@@ -1,6 +1,6 @@
 export const requireRoles = (...allowedRoles) => {
   return (req, res, next) => {
-    console.log("Allowed Roles:", req.auth);
+    // console.log("Allowed Roles:", req.auth);
     if (!req.auth) {
       return res.status(401).json({
         success: false,

@@ -1,14 +1,14 @@
 import express from "express";
 
 import {
-  createParent,
-  getParents,
-  getParent,
-  updateParent,
-  deleteParent,
-  assignStudentToParent,
-  removeStudentFromParent,
-  getMyChildren
+  // updateParent,
+  // assignStudentToParent,
+  // removeStudentFromParent,
+  // getMyChildren,
+  createParentController,
+  getParentsController,
+  getParentByIdController,
+  deleteParentController
 } from "../controllers/parent.controller.js";
 
 import {
@@ -32,7 +32,7 @@ parentRoutes.post(
   authenticateJWT,
   requireRoles(ROLES.SCHOOL_ADMIN),
   tenantMiddleware,
-  createParent
+  createParentController
 );
 
 parentRoutes.get(
@@ -40,7 +40,7 @@ parentRoutes.get(
   authenticateJWT,
   requireRoles(ROLES.SCHOOL_ADMIN),
   tenantMiddleware,
-  getParents
+  getParentsController
 );
 
 parentRoutes.get(
@@ -48,47 +48,47 @@ parentRoutes.get(
   authenticateJWT,
   requireRoles(ROLES.PARENT),
   tenantMiddleware,
-  getMyChildren
+  // getMyChildren
 );
 
 parentRoutes.get(
-  "/:parent_id",
+  "/:parentId",
   authenticateJWT,
   requireRoles(ROLES.SCHOOL_ADMIN),
   tenantMiddleware,
-  getParent
+  getParentByIdController
 );
 
 parentRoutes.patch(
-  "/:parent_id",
+  "/:parentId",
   authenticateJWT,
   requireRoles(ROLES.SCHOOL_ADMIN),
   tenantMiddleware,
-  updateParent
+  // updateParent
 );
 
 parentRoutes.delete(
-  "/:parent_id",
+  "/:parentId",
   authenticateJWT,
   requireRoles(ROLES.SCHOOL_ADMIN),
   tenantMiddleware,
-  deleteParent
+  deleteParentController
 );
 
 parentRoutes.post(
-  "/:parent_id/students",
+  "/:parentId/students",
   authenticateJWT,
   requireRoles(ROLES.SCHOOL_ADMIN),
   tenantMiddleware,
-  assignStudentToParent
+  // assignStudentToParent
 );
 
 parentRoutes.delete(
-  "/:parent_id/students/:student_id",
+  "/:parentId/students/:studentId",
   authenticateJWT,
   requireRoles(ROLES.SCHOOL_ADMIN),
   tenantMiddleware,
-  removeStudentFromParent
+  // removeStudentFromParent
 );
 
 export default parentRoutes;

@@ -1,34 +1,22 @@
 import express from "express";
 
-import {authenticateJWT,} from "../middleware/jwt.middleware.js";
+import { authenticateJWT, } from "../middleware/jwt.middleware.js";
 
-import {requireRoles,} from "../middleware/rbac.middleware.js";
+import { requireRoles, } from "../middleware/rbac.middleware.js";
 
-import {ROLES,} from "../constants/roles.js";
+import { ROLES, } from "../constants/roles.js";
 
 import {
-  getStudents, 
-  getStudentById, 
-  createStudent, 
+  getStudents,
+  getStudentById,
+  createStudent,
   updateStudent,
-  deleteStudent, 
+  deleteStudent,
 } from "../controllers/student.controller.js";
-
-import {
-  authenticate,
-} from "../middleware/auth.middleware.js";
-
-import {
-  loadUser,
-} from "../middleware/user.middleware.js";
 
 import {
   tenantMiddleware,
 } from "../middleware/tenant.middleware.js";
-
-import {
-  PERMISSIONS,
-} from "../constants/permissions.js";
 
 const studentRoutes = express.Router();
 
@@ -55,7 +43,7 @@ studentRoutes.get(
 );
 
 studentRoutes.get(
-  "/:student_id",
+  "/:studentId",
   authenticateJWT,
   requireRoles(
     ROLES.SCHOOL_ADMIN,
@@ -76,7 +64,7 @@ studentRoutes.post(
 );
 
 studentRoutes.put(
-  "/:student_id",
+  "/:studentId",
   authenticateJWT,
   requireRoles(
     ROLES.SCHOOL_ADMIN
@@ -86,7 +74,7 @@ studentRoutes.put(
 )
 
 studentRoutes.delete(
-  "/:student_id",
+  "/:studentId",
   authenticateJWT,
   requireRoles(
     ROLES.SCHOOL_ADMIN

@@ -77,32 +77,9 @@ export const teacherRegistrationService =
             throw error;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Validate ObjectId
-        |--------------------------------------------------------------------------
-        */
-
-        // if (
-        //     !ObjectId.isValid(
-        //         registrationData.school_id
-        //     )
-        // ) {
-        //     const error = new Error(
-        //         "Invalid school ID."
-        //     );
-
-        //     error.code =
-        //         "INVALID_DATA";
-
-        //     throw error;
-        // }
 
         const school_id = registrationData.school_id
-        // new ObjectId(
-        //     registrationData.school_id
-        // );
-        console.log("School_id: ", school_id);
+
         /*
         |--------------------------------------------------------------------------
         | Check school
@@ -208,6 +185,203 @@ export const teacherRegistrationService =
                 "REGISTRATION_ALREADY_COMPLETED";
 
             throw error;
+        }
+
+
+
+        const existingEmail =
+            await db
+                .collection("teachers")
+                .findOne({
+                    email: email,
+                    school_id: school_id,
+                });
+
+        if (existingEmail) {
+
+            const userCount = await db
+                .collection("users")
+                .countDocuments();
+            const user_id =
+                `USER-${String(userCount + 1).padStart(4, "0")}`;
+
+            const joinRequestCount = await db
+                .collection("school_join_requests")
+                .countDocuments();
+
+            const join_request_id =
+                `JOIN-${String(joinRequestCount + 1).padStart(4, "0")}`;
+
+            const now = new Date();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Create USER
+            |--------------------------------------------------------------------------
+            */
+
+            const userDocument = {
+                user_id: user_id,
+
+                firebase_uid:
+                    firebase_uid,
+
+                email: email,
+
+                role: "teacher",
+
+                school_id: school_id,
+
+                status: "pending",
+
+                email_verified: true,
+
+                created_at: now,
+
+                updated_at: now,
+            };
+
+            /*
+            |--------------------------------------------------------------------------
+            | Create TEACHER
+            |--------------------------------------------------------------------------
+            */
+
+            const updateteacherDocument = {
+                user_id: user_id,
+
+                firebase_uid:
+                    firebase_uid,
+
+                full_name:
+                    `${registrationData.first_name.trim()} ${registrationData.last_name.trim()}`,
+
+                address:
+                    registrationData.address ||
+                    null,
+
+                city:
+                    registrationData.city ||
+                    null,
+
+                country:
+                    registrationData.country ||
+                    "Bangladesh",
+
+                status: "pending",
+
+                updated_at: now,
+            };
+
+
+            const joinRequestDocument = {
+                join_request_id: join_request_id,
+
+                school_id: school_id,
+
+                user_id: user_id,
+
+                teacher_id: existingEmail.teacher_id,
+
+                firebase_uid:
+                    firebase_uid,
+
+                role: "teacher",
+
+                status: "pending",
+
+                requested_by:
+                    "teacher",
+
+                created_at: now,
+
+                updated_at: now,
+            };
+
+            /*
+            |--------------------------------------------------------------------------
+            | Insert documents
+            |--------------------------------------------------------------------------
+            */
+
+
+            await db
+                .collection("users")
+                .insertOne(
+                    userDocument
+                );
+
+            try {
+
+                await db
+                    .collection("teachers")
+                    .findOneAndUpdate(
+                        {
+                            email: email,
+                            school_id: school_id,
+                        },
+                        {
+                            $set: updateteacherDocument,
+                        },
+                        {
+                            returnDocument: "after",
+                        }
+                    );
+
+            } catch (error) {
+
+                throw error;
+            }
+
+            try {
+
+                await db
+                    .collection(
+                        "school_join_requests"
+                    )
+                    .insertOne(
+                        joinRequestDocument
+                    );
+
+            } catch (error) {
+
+                await db
+                    .collection("users")
+                    .deleteOne({
+                        user_id: user_id,
+                    });
+
+                throw error;
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Return result
+            |--------------------------------------------------------------------------
+            */
+
+            return {
+                user_id:
+                    user_id.toString(),
+
+                teacher_id:
+                    existingEmail.teacher_id.toString(),
+
+                join_request_id:
+                    join_request_id.toString(),
+
+                school_id:
+                    school_id.toString(),
+
+                school_name:
+                    school.name ||
+                    school.school_name ||
+                    null,
+
+                status:
+                    "pending",
+            };
+
         }
 
         /*

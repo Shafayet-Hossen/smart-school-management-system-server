@@ -7,7 +7,6 @@ import { ROLES } from "../constants/roles.js";
 
 const schoolAdminRoutes = express.Router();
 
-//Teachers requests, approved, rejected apis
 
 schoolAdminRoutes.get(
     "/requests/teachers",

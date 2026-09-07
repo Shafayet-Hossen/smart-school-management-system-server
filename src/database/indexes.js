@@ -173,7 +173,7 @@ export const initializeIndexes = async () => {
 
   await ensureIndex(
     subscriptionPlans,
-    { plan_name: 1 },
+    { name: 1 },
     {
       name: "subscription_plan_name_unique",
       unique: true,
@@ -283,7 +283,7 @@ export const initializeIndexes = async () => {
     {
       school_id: 1,
       class_code: 1,
-      section_code: 1,
+      name: 1,
     },
     {
       name: "school_class_section_unique",
@@ -463,17 +463,17 @@ export const initializeIndexes = async () => {
     }
   );
 
-  await ensureIndex(
-    teachers,
-    {
-      school_id: 1,
-      user_id: 1,
-    },
-    {
-      name: "teacher_school_user_unique",
-      unique: true,
-    }
-  );
+  // await ensureIndex(
+  //   teachers,
+  //   {
+  //     school_id: 1,
+  //     user_id: 1,
+  //   },
+  //   {
+  //     name: "teacher_school_user_unique",
+  //     unique: true,
+  //   }
+  // );
 
   await ensureIndex(
     teachers,
